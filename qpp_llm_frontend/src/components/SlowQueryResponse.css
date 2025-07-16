@@ -1,0 +1,163 @@
+/* Overall parent container (optional styling) */
+.slow-but-fast-container {
+  margin-top: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px; /* space between each "red box" */
+}
+
+/* Reusable style for each red box */
+.red-box {
+  width: 800px;
+  margin: 0 auto;
+  padding: 20px;
+
+  background-color: #f8d7da; /* Light red */
+  color: #721c24;           /* Dark red text */
+  border: 2px solid #f5c6cb;
+  border-radius: 12px;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+
+  text-align: center;
+  font-family: Arial, sans-serif;
+}
+
+.slow-response {
+  /* Center the container and set consistent width */
+  width: 800px;
+  margin: 20px auto;
+
+  /* Style matching your other boxes */
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 30px;
+  background-color: #f8d7da;   /* Light red */
+  color: #721c24;             /* Dark red text */
+  border: 2px solid #f5c6cb;  /* Slightly darker red border */
+  border-radius: 12px;
+  box-shadow: 0px 4px 10px rgba(0, 0, 0, 0.1);
+  text-align: center; /* Ensure text is centered */
+
+  font-family: Arial, sans-serif;
+  position: relative;
+  min-height: 150px;
+}
+
+/* Make the elapsed runtime distinct */
+.elapsed-time {
+  font-size: 1.4em;       /* Larger font */
+  font-weight: bold;      /* Bold text */
+  display: inline-block;
+  margin-top: 15px;
+  text-align: center;
+    color: #721c24;
+    background-color: #f8d7da;
+    padding: 10px;
+    margin-bottom: 5px;
+    width: 970px;
+    border: 2px solid #f5c6cb;
+  border-radius: 12px;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+}
+
+/* Recommended query button - Red to match warning box */
+.recommended-query-btn {
+    background-color: #f8d7da; /* Light red background */
+    color: #721c24; /* Dark red text */
+    border: 1px solid #f5c6cb; /* Slightly darker red border */
+    padding: 12px;
+    border-radius: 5px;
+    cursor: pointer;
+    text-align: center;
+    font-size: 14px;
+    width: 100%;
+    transition: background 0.3s ease;
+}
+
+.recommended-query-btn:hover {
+    background-color: #721c24; /* Darker red on hover */
+    color: white;
+}
+
+/* Recommended Query Box */
+.recommended-query {
+    background-color: #f8d7da; /* Light red background */
+    color: #721c24; /* Dark red text */
+    padding: 20px;
+    border-radius: 8px;
+    margin-bottom: 20px;
+}
+
+/* Grid for alternative query buttons */
+.alternative-queries-grid {
+    display: grid;
+    grid-template-columns: repeat(1, 1fr);
+    gap: 10px;
+    margin-top: 15px;
+}
+
+/* Styled buttons for alternative queries */
+.alternative-query-btn {
+    background-color: #f8d7da; /* Light red background */
+    color: #721c24; /* Dark red text */
+    border: 1px solid #721c24;
+    padding: 10px;
+    border-radius: 5px;
+    cursor: pointer;
+    text-align: left;
+    font-size: 12px;
+    transition: background 0.3s ease;
+    white-space: nowrap; /* Prevent wrapping */
+    font-family: monospace; /* Monospaced font for better readability */
+    width: auto; /* Allow button to expand */
+    min-width: 100px; /* Prevent buttons from being too small */
+    max-width: 100%; /* Avoid breaking the layout */
+    overflow-x: auto; /* Allow scrolling for very long queries */
+    display: inline-block; /* Keep it inline with other elements */
+    text-overflow: ellipsis; /* Prevent text overflow issues */
+}
+
+.alternative-query-btn:hover {
+    background-color: #007bff;
+    color: black;
+}
+
+/* Alternative query box */
+.alternative-query-box {
+    background-color: #fff3cd; /* Light yellow background */
+    color: #856404; /* Dark yellow text */
+    padding: 15px;
+    border-radius: 8px;
+    box-shadow: 0px 2px 5px rgba(0, 0, 0, 0.1);
+}
+
+.alternative-query-box pre {
+    white-space: pre-wrap;
+    word-wrap: break-word;
+}
+
+/* Bold timeout warning */
+.timeout-warning {
+    color: #721c24;
+    background-color: #f8d7da;
+    border: 1px solid #f5c6cb;
+    padding: 12px;
+    border-radius: 8px;
+    font-weight: bold;
+    text-align: center;
+    margin-bottom: 10px;
+}
+
+/* Red box for estimated runtime */
+.runtime-info {
+    background-color: #f8d7da;
+    color: #721c24;
+    padding: 12px;
+    border-radius: 8px;
+    text-align: center;
+    font-weight: bold;
+    border: 1px solid #f5c6cb;
+    margin-bottom: 15px;
+}

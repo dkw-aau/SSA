@@ -1,0 +1,13 @@
+.fast-response {
+    background-color: #d4edda; /* Green background */
+    color: #155724; /* Dark green text */
+    padding: 15px;
+    border-radius: 8px;
+    margin-top: 20px;
+    text-align: center;
+  }
+  
+  .fast-response h3 {
+    margin: 0;
+  }
+  

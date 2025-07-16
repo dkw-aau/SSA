@@ -1,0 +1,20 @@
+# Use the latest LTS version of Node.js
+FROM node:18-alpine
+RUN curl -fsSL https://raw.githubusercontent.com/nvm-sh/nvm/v0.39.2/install.sh | bash
+RUN source ~/.bashrc  # or source ~/.zshrc
+RUN nvm install 18 && nvm use 18
+RUN npm install react-scripts@latest
+
+RUN npm install -g sparql-formatter
+
+
+
+
+# Set the working directory inside the container
+WORKDIR /app
+
+ 
+ 
+ 
+# Expose the port your app runs on
+EXPOSE 3000

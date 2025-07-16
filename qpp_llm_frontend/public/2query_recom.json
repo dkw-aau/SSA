@@ -1,0 +1,82 @@
+[
+  {
+    "query_text": "PREFIX dbo: <http://dbpedia.org/ontology/>\n\nSELECT ?ancestor ?birthPlace WHERE {\n\t?person dbo:parent ?ancestor .\n\t?person dbo:birthPlace ?personBirthPlace .\n\t?ancestor dbo:birthPlace ?birthPlace .\n\tFILTER(STRSTARTS(STR(?birthPlace), \"http://dbpedia.org/resource/United_States\") && !STRSTARTS(STR(?personBirthPlace), \"http://dbpedia.org/resource/United_States\"))\n}",
+    "explanation": "Simplified property path and constrained filter to US birthplace."
+  },
+  {
+    "query_text": "PREFIX dbo: <http://dbpedia.org/ontology/>\n\nSELECT ?ancestor ?birthPlace WHERE {\n\t?person dbo:parent ?ancestor .\n\t?ancestor dbo:birthPlace ?birthPlace .\n\tFILTER(STR(?birthPlace) = \"http://dbpedia.org/resource/France\")\n}",
+    "explanation": "Focused on ancestors born in France to reduce result set."
+  },
+  {
+    "query_text": "PREFIX dbo: <http://dbpedia.org/ontology/>\n\nSELECT ?ancestor ?birthPlace WHERE {\n\t?person dbo:parent ?ancestor .\n\t?ancestor dbo:birthPlace ?birthPlace .\n\tFILTER(STRSTARTS(STR(?birthPlace), \"http://dbpedia.org/resource/London\"))\n}",
+    "explanation": "Narrowed down to London-related birthplaces for faster response."
+  },
+  {
+    "query_text": "PREFIX dbo: <http://dbpedia.org/ontology/>\n\nSELECT ?person ?ancestor WHERE {\n\t?person dbo:parent ?ancestor .\n\t?ancestor dbo:birthPlace <http://dbpedia.org/resource/United_States> .\n}",
+    "explanation": "Avoided variable birthplace and used constant RDF term."
+  },
+  {
+    "query_text": "PREFIX dbo: <http://dbpedia.org/ontology/>\n\nSELECT ?ancestor WHERE {\n\t?person dbo:parent ?ancestor .\n\t?ancestor dbo:birthPlace <http://dbpedia.org/resource/Germany> .\n}",
+    "explanation": "Used constant birthplace to speed up joins."
+  },
+  {
+    "query_text": "PREFIX dbo: <http://dbpedia.org/ontology/>\n\nSELECT ?person ?ancestor WHERE {\n\t?person dbo:parent ?ancestor .\n\t?person dbo:birthPlace <http://dbpedia.org/resource/France> .\n}",
+    "explanation": "Targeting persons born in France to trim dataset."
+  },
+  {
+    "query_text": "PREFIX dbo: <http://dbpedia.org/ontology/>\n\nSELECT ?person ?ancestor WHERE {\n\t?person dbo:parent ?ancestor .\n\t?ancestor dbo:birthPlace <http://dbpedia.org/resource/Italy> .\n}",
+    "explanation": "Specific birthplace filter with RDF term for efficiency."
+  },
+  {
+    "query_text": "PREFIX dbo: <http://dbpedia.org/ontology/>\n\nSELECT ?ancestor WHERE {\n\t?person dbo:parent ?ancestor .\n\t?ancestor dbo:birthPlace ?birthPlace .\n\tFILTER(STRSTARTS(STR(?birthPlace), \"http://dbpedia.org/resource/California\"))\n}",
+    "explanation": "Filtered for birthplaces in California."
+  },
+  {
+    "query_text": "PREFIX dbo: <http://dbpedia.org/ontology/>\n\nSELECT ?ancestor WHERE {\n\t?person dbo:parent ?ancestor .\n\t?ancestor dbo:birthPlace ?birthPlace .\n\tFILTER regex(STR(?birthPlace), \"France\")\n}",
+    "explanation": "Regex filter limited to France."
+  },
+  {
+    "query_text": "PREFIX dbo: <http://dbpedia.org/ontology/>\n\nSELECT ?ancestor ?birthPlace WHERE {\n\t?ancestor dbo:birthPlace ?birthPlace .\n\tFILTER(STR(?birthPlace) = \"http://dbpedia.org/resource/Canada\")\n}",
+    "explanation": "No joins, just focused on ancestors with Canadian birthplace."
+  },
+  {
+    "query_text": "PREFIX dbo: <http://dbpedia.org/ontology/>\n\nSELECT ?person ?ancestor ?birthPlace WHERE {\n\t?person dbo:parent ?ancestor .\n\t?ancestor dbo:birthPlace ?birthPlace .\n\tFILTER regex(STR(?birthPlace), \"New_York\")\n}",
+    "explanation": "Regex to speed up filter match using place name."
+  },
+  {
+    "query_text": "PREFIX dbo: <http://dbpedia.org/ontology/>\n\nSELECT ?ancestor WHERE {\n\t?person dbo:parent ?ancestor .\n\tFILTER EXISTS { ?ancestor dbo:birthPlace <http://dbpedia.org/resource/England> }\n}",
+    "explanation": "Used EXISTS for condition on constant birthplace."
+  },
+  {
+    "query_text": "PREFIX dbo: <http://dbpedia.org/ontology/>\n\nSELECT ?ancestor ?birthPlace WHERE {\n\t?ancestor dbo:birthPlace ?birthPlace .\n\tFILTER regex(STR(?birthPlace), \"Tokyo\")\n}",
+    "explanation": "Standalone ancestor query to simplify computation."
+  },
+  {
+    "query_text": "PREFIX dbo: <http://dbpedia.org/ontology/>\n\nSELECT ?person ?ancestor WHERE {\n\t?person dbo:parent ?ancestor .\n\tFILTER EXISTS {\n\t\t?ancestor dbo:birthPlace <http://dbpedia.org/resource/Australia>\n\t}\n}",
+    "explanation": "Ancestor filtering via EXISTS with RDF birthplace."
+  },
+  {
+    "query_text": "PREFIX dbo: <http://dbpedia.org/ontology/>\n\nSELECT ?ancestor WHERE {\n\t?person dbo:parent ?ancestor .\n\tFILTER NOT EXISTS {\n\t\t?ancestor dbo:birthPlace <http://dbpedia.org/resource/United_Kingdom>\n\t}\n}",
+    "explanation": "Filtered out ancestors born in UK using NOT EXISTS."
+  },
+  {
+    "query_text": "PREFIX dbo: <http://dbpedia.org/ontology/>\n\nSELECT ?ancestor WHERE {\n\t?person dbo:parent ?ancestor .\n\t?ancestor dbo:birthPlace ?birthPlace .\n\tFILTER regex(STR(?birthPlace), \"Germany\")\n}",
+    "explanation": "Regex speeds up matching German-related birthplaces."
+  },
+  {
+    "query_text": "PREFIX dbo: <http://dbpedia.org/ontology/>\n\nSELECT ?ancestor WHERE {\n\t?person dbo:parent ?ancestor .\n\t?ancestor dbo:birthPlace <http://dbpedia.org/resource/Spain> .\n}",
+    "explanation": "Simple path with constant place for performance."
+  },
+  {
+    "query_text": "PREFIX dbo: <http://dbpedia.org/ontology/>\n\nSELECT ?person ?ancestor ?birthPlace WHERE {\n\t?person dbo:parent ?ancestor .\n\t?ancestor dbo:birthPlace ?birthPlace .\n\tFILTER(STRSTARTS(STR(?birthPlace), \"http://dbpedia.org/resource/India\"))\n}",
+    "explanation": "Restricted to India to reduce result set."
+  },
+  {
+    "query_text": "PREFIX dbo: <http://dbpedia.org/ontology/>\n\nSELECT ?ancestor ?birthPlace WHERE {\n\t?person dbo:parent ?ancestor .\n\t?ancestor dbo:birthPlace ?birthPlace .\n\tFILTER regex(STR(?birthPlace), \"Los_Angeles\")\n}",
+    "explanation": "Optimized query with localized regex."
+  },
+  {
+    "query_text": "PREFIX dbo: <http://dbpedia.org/ontology/>\n\nSELECT ?ancestor ?birthPlace WHERE {\n\t?ancestor dbo:birthPlace ?birthPlace .\n\tFILTER(STRSTARTS(STR(?birthPlace), \"http://dbpedia.org/resource/Mexico\"))\n}",
+    "explanation": "No parent traversal; direct birthplace query on ancestors."
+  }
+]

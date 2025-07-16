@@ -1,0 +1,105 @@
+/* SPARQL Query Editor Styles */
+
+.sparql-editor {
+  max-width: 1000px;
+  margin: auto;
+  background: white;
+  padding: 20px;
+  border-radius: 8px;
+  border: 1px solid #ccc;
+  box-shadow: 2px 2px 10px rgba(0, 0, 0, 0.1);
+  font-family: Arial, sans-serif;
+}
+
+.sparql-editor h2 {
+  font-size: 22px;
+  font-weight: bold;
+  margin-bottom: 15px;
+}
+
+.sparql-editor label {
+  font-size: 16px;
+  font-weight: bold;
+  margin-bottom: 5px;
+  display: block;
+}
+
+.sparql-editor input, 
+.sparql-editor textarea, 
+.sparql-editor select {
+  width: 100%;
+  padding: 10px;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  font-size: 16px;
+}
+
+.sparql-editor textarea {
+  height: 250px;
+  resize: vertical;
+  font-family: monospace;
+}
+
+.sparql-editor .buttons {
+  display: flex;
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.sparql-editor .execute-btn {
+  background-color: #007bff;
+  color: white;
+  padding: 10px 15px;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 16px;
+  font-weight: bold;
+}
+
+.sparql-editor .execute-btn:hover {
+  background-color: #0056b3;
+}
+
+.sparql-editor .reset-btn {
+  background-color: #e0e0e0;
+  color: black;
+  padding: 10px 15px;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 16px;
+}
+
+.sparql-editor .reset-btn:hover {
+  background-color: #c0c0c0;
+}
+
+.sparql-editor .timeout-container {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.sparql-editor .options {
+  margin-top: 10px;
+  font-size: 14px;
+}
+
+.sparql-editor pre {
+  background: #f4f4f4;
+  padding: 10px;
+  border-radius: 4px;
+  font-size: 14px;
+  overflow-x: auto;
+  border: 1px solid #ddd;
+}
+
+.loading-spinner {
+    margin: 20px;
+    align-items: center;
+    font-size: 20px;
+    color: #3498db;
+    text-align: center;
+}

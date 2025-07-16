@@ -15,9 +15,9 @@ Writing SPARQL queries is often an iterative and time-consuming process, further
 
 ## 📦 Repository Structure
 
-- `qpp/` — Implementation of the **PlanRGCN** model for SPARQL Query Performance Prediction
-- `frontend/` — Web-based query editor and interface for user interaction
-- `prompts/` — Prompt templates used for LLM-based query reformulation
+- `PlanRGCN/` — Implementation of the **PlanRGCN** model for SPARQL Query Performance Prediction
+- `qpp_llm_frontend/` — Web-based query editor and interface for user interaction
+- `q_recom/prompt_gen.py` — Prompt templates used for LLM-based query reformulation
 
 ## 🚀 Getting Started
 
@@ -28,19 +28,21 @@ Writing SPARQL queries is often an iterative and time-consuming process, further
 - PyTorch
 - Node.js (for frontend)
 - A local or public SPARQL endpoint
-- Trained PlanRGCN model and KG statistics (see `qpp/README.md` for details on feature extraction and training a new model)
+- Trained PlanRGCN model and KG statistics (see `PlanRGCN/README.md` for details on feature extraction and training a new model)
+- Either an LLM API (ChatGPT API) or an LLM server running (see start_llm_server.ssh for an opensource version)
 
 ### Installation
 
 Clone the repository:
 
 ```bash
-git clone ...
-cd SmartSPARQLAdvisor
+git clone git@github.com:dkw-aau/SSA.git
+cd SSA
+
 ```
 Build the docker image
 ```bash
-docker build -t ssa:default .
+docker build -t ssa:default -F dockerfiles/Dockerfile_nodejs .
 ```
 
 
@@ -51,7 +53,7 @@ docker build -t ssa:default .
 @article{mohanaraj2025ssa,
   title     = {Smart SPARQL Advisor: Guiding Users in Query Formulation with Performance Prediction},
   author    = {Abiram Mohanaraj and Matteo Lissandrini and Katja Hose},
-  journal   = {Proceedings of the VLDB Endowment (PVLDB)},
+  journal   = {PVLDB},
   volume    = {X},
   number    = {X},
   year      = {2025}

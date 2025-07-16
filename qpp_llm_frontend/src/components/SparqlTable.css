@@ -1,0 +1,42 @@
+.sparql-container {
+  font-family: Arial, sans-serif;
+  margin: 20px;
+}
+
+h2 {
+  font-size: 18px;
+  font-weight: bold;
+  margin-bottom: 10px;
+}
+
+.sparql-table {
+  width: 100%;
+  border-collapse: collapse;
+  border: 1px solid #ccc;
+}
+
+.sparql-table th {
+  text-align: left;
+  background-color: #f8f8f8;
+  font-weight: bold;
+  padding: 10px;
+  border-bottom: 1px solid #ccc;
+}
+
+.sparql-table td {
+  padding: 8px;
+  border-bottom: 1px solid #eee;
+}
+
+.sparql-table tr:nth-child(even) {
+  background-color: #f9f9f9;
+}
+
+.sparql-table a {
+  color: #0066cc;
+  text-decoration: none;
+}
+
+.sparql-table a:hover {
+  text-decoration: underline;
+}
