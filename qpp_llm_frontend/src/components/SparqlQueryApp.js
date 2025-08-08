@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect, useRef } from "react";
 import '../App.css';
 import FastQueryResponse from "./FastQueryResponse";
 import SlowQueryResponse from "./SlowQueryResponse";
@@ -6,6 +6,8 @@ import SlowButFast from "./SlowButFast";
 import LoadingComponent from "./LoadingComponent";
 import { spfmt } from 'sparql-formatter';
 import {alternativeQueryMap} from "./data2"
+
+const TRIPLESTORE_URL = "http://localhost:8890/sparql";
 
 
 
@@ -17,36 +19,11 @@ function normalizeWhitespace(str) {
     return str.replace(/\s+/g, ' ').trim();
 }
 
-let precomputedRuntimes = {
-    "PREFIX dbo: <http://dbpedia.org/ontology/> SELECT ?ancestor ?birthPlace WHERE { ?person dbo:parent+ ?ancestor . ?person dbo:birthPlace ?personBirthPlace . ?ancestor dbo:birthPlace ?birthPlace . }": "fast",
-    "PREFIX dbo: <http://dbpedia.org/ontology/> SELECT ?ancestor ?birthPlace WHERE { ?person dbo:parent+ ?ancestor . ?person dbo:birthPlace ?personBirthPlace . ?ancestor dbo:birthPlace ?birthPlace . FILTER (?birthPlace != ?personBirthPlace) }": "slow",
-    "PREFIX dbo: <http://dbpedia.org/ontology/> SELECT ?ancestor ?birthPlace WHERE { ?person dbo:parent+ ?ancestor . ?person dbo:birthPlace ?personBirthPlace . ?ancestor dbo:birthPlace ?birthPlace . FILTER(STRSTARTS(STR(?birthPlace), \"http://dbpedia.org/resource/United_States\") && !STRSTARTS(STR(?personBirthPlace), \"http://dbpedia.org/resource/United_States\")) }" : "fast",
-    "PREFIX dbo: <http://dbpedia.org/ontology/> SELECT ?ancestor ?birthPlace WHERE { ?person a dbo:Person . ?person dbo:parent{1,2} ?ancestor . ?ancestor a dbo:Person . ?person dbo:birthPlace ?personBirthPlace . ?ancestor dbo:birthPlace ?birthPlace . FILTER (?birthPlace != ?personBirthPlace) }":"fast",
-
-    //Scenario Slow correct prediction
-    "SELECT  ?o2 ?o3 WHERE { ?s <http://dbpedia.org/ontology/parent>+ ?o . ?o <http://dbpedia.org/ontology/birthPlace> ?o2 . ?s <http://dbpedia.org/ontology/birthPlace> ?o3 . FILTER( ?o3 != ?o2) }": "slow",
-    "SELECT ?o2 WHERE { ?s <http://dbpedia.org/ontology/parent> ?o . ?o <http://dbpedia.org/ontology/birthPlace> ?o2 . }" : "fast",
-    
-    //slow as fast (is actually slow
-    "SELECT ?s ?o ?o2 WHERE { ?s <http://dbpedia.org/ontology/parent>+ ?o . ?o <http://dbpedia.org/ontology/birthPlace> ?o2 }": "fast",
-    "SELECT ?s ?o2 WHERE { ?s <http://dbpedia.org/ontology/parent> ?o . ?o <http://dbpedia.org/ontology/birthPlace> ?o2 }": "fast",
-
-    // need fast query as fast
-};
-
 let intervalMapper = {
     "fast" : "[0 secs - 50.83 secs]",
     "med"  : "[0.04 secs - 50.83 secs]",
     "slow"  : "[50.83 secs - 120 secs (timeout)]"
 }
-
-precomputedRuntimes = Object.fromEntries(
-    Object.entries(precomputedRuntimes).map(([key, value]) => [normalizeWhitespace(key), value])
-);
-
-const hashed_alternativeQueryMap = Object.fromEntries(
-    Object.entries(alternativeQueryMap).map(([key, value]) => [hashStringIgnoreSpaces(key), value])
-);
 
 function extractQueryText(queryMap) {
   const result = {};
@@ -59,42 +36,24 @@ function extractQueryText(queryMap) {
   return result;
 }
 
-
-const recordedRuntimes = {
-    "PREFIX dbo: <http://dbpedia.org/ontology/> SELECT ?ancestor ?birthPlace WHERE { ?person dbo:parent+ ?ancestor . ?person dbo:birthPlace ?personBirthPlace . ?ancestor dbo:birthPlace ?birthPlace . }":120,
-    "PREFIX dbo: <http://dbpedia.org/ontology/> SELECT ?ancestor ?birthPlace WHERE { ?person dbo:parent+ ?ancestor . ?person dbo:birthPlace ?personBirthPlace . ?ancestor dbo:birthPlace ?birthPlace . FILTER (?birthPlace != ?personBirthPlace) }": 120,
-    "PREFIX dbo: <http://dbpedia.org/ontology/> SELECT ?ancestor ?birthPlace WHERE { ?person dbo:parent+ ?ancestor . ?person dbo:birthPlace ?personBirthPlace . ?ancestor dbo:birthPlace ?birthPlace . FILTER(STRSTARTS(STR(?birthPlace), \"http://dbpedia.org/resource/United_States\") && !STRSTARTS(STR(?personBirthPlace), \"http://dbpedia.org/resource/United_States\")) }":14.7,
-    "PREFIX dbo: <http://dbpedia.org/ontology/> SELECT ?ancestor ?birthPlace WHERE { ?person a dbo:Person . ?person dbo:parent{1,2} ?ancestor . ?ancestor a dbo:Person . ?person dbo:birthPlace ?personBirthPlace . ?ancestor dbo:birthPlace ?birthPlace . FILTER (?birthPlace != ?personBirthPlace) }":12.7,
-    //another fast from slow as slow
-    "PREFIX dbo: <http://dbpedia.org/ontology/> SELECT ?ancestor ?birthPlace WHERE { ?person dbo:parent+ ?ancestor . ?ancestor dbo:birthPlace ?birthPlace . FILTER(STR(?birthPlace) = \"http://dbpedia.org/resource/France\") }": 11.8,
-    // Scenario Slow correct prediction
-    "SELECT  ?o2 ?o3 WHERE { ?s <http://dbpedia.org/ontology/parent>+ ?o . ?o <http://dbpedia.org/ontology/birthPlace> ?o2 . ?s <http://dbpedia.org/ontology/birthPlace> ?o3 . FILTER( ?o3 != ?o2) }": 120,
-    "SELECT ?o2 WHERE { ?s <http://dbpedia.org/ontology/parent> ?o . ?o <http://dbpedia.org/ontology/birthPlace> ?o2 . }": 4,
-
-    // slow as fast (is actually slow)
-    "SELECT ?s ?o ?o2 WHERE { ?s <http://dbpedia.org/ontology/parent>+ ?o . ?o <http://dbpedia.org/ontology/birthPlace> ?o2 }": 120,
-    "SELECT ?s ?o2 WHERE { ?s <http://dbpedia.org/ontology/parent> ?o . ?o <http://dbpedia.org/ontology/birthPlace> ?o2 }" : 8.6,
-};
-
-const q_res_path = {
-    "SELECT ?o2 WHERE { ?s <http://dbpedia.org/ontology/parent> ?o . ?o <http://dbpedia.org/ontology/birthPlace> ?o2 . }": "/slow_scen_fast_query.json",
-    "PREFIX dbo: <http://dbpedia.org/ontology/> SELECT ?ancestor ?birthPlace WHERE { ?person a dbo:Person . ?person dbo:parent{1,2} ?ancestor . ?ancestor a dbo:Person . ?person dbo:birthPlace ?personBirthPlace . ?ancestor dbo:birthPlace ?birthPlace . FILTER (?birthPlace != ?personBirthPlace) }":"/fast_with_pers_trips.json",
-    "SELECT ?s ?o2 WHERE { ?s <http://dbpedia.org/ontology/parent> ?o . ?o <http://dbpedia.org/ontology/birthPlace> ?o2 }":"/slow_as_fast_scenario_res.json",
-    "PREFIX dbo: <http://dbpedia.org/ontology/> SELECT ?ancestor ?birthPlace WHERE { ?person dbo:parent+ ?ancestor . ?person dbo:birthPlace ?personBirthPlace . ?ancestor dbo:birthPlace ?birthPlace . FILTER(STRSTARTS(STR(?birthPlace), \"http://dbpedia.org/resource/United_States\") && !STRSTARTS(STR(?personBirthPlace), \"http://dbpedia.org/resource/United_States\")) }":"/fast01_qr.json",
-    "PREFIX dbo: <http://dbpedia.org/ontology/> SELECT ?ancestor ?birthPlace WHERE { ?person dbo:parent+ ?ancestor . ?ancestor dbo:birthPlace ?birthPlace . FILTER(STR(?birthPlace) = \"http://dbpedia.org/resource/France\") }":"/fast02_qr.json"
+// Helper to evaluate SPARQL query at triplestore via backend proxy
+async function evaluateSparqlQuery(endpoint, query) {
+    try {
+        const response = await fetch('http://localhost:5000/api/proxy_sparql', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ endpoint, query })
+        });
+        if (!response.ok) throw new Error('SPARQL endpoint error');
+        return await response.json();
+    } catch (e) {
+        return { error: e.message };
+    }
 }
-const hashedRuntimes = Object.fromEntries(
-    Object.entries(precomputedRuntimes).map(([key, value]) => [hashStringIgnoreSpaces(key), value])
-);
-
-const hashedActualRuntimes = Object.fromEntries(
-    Object.entries(recordedRuntimes).map(([key, value]) => [hashStringIgnoreSpaces(key), value])
-);
-const queryTextMap = extractQueryText(hashed_alternativeQueryMap);
 
 function SparqlQueryApp() {
     const [query, setQuery] = useState("");
-    const [graphIri, setGraphIri] = useState("https://localhost:8890/sparql");
+    const [graphIri, setGraphIri] = useState(TRIPLESTORE_URL);
     const [qppModel, setQppModel] = useState("PlanRGCN");
     const [LLM, setLLM] = useState("GPT4o");
     const [evaluationResult, setEvaluationResult] = useState(null);
@@ -102,6 +61,9 @@ function SparqlQueryApp() {
     const [expectedRuntime, setExpectedRuntime] = useState("");
     const [loading, setLoading] = useState(false); // Add loading state
     const [runtimeDuration, setRuntimeDuration] = useState(0);
+    const [queryResults, setQueryResults] = useState(null);
+    const timerRef = useRef(null);
+    const runningQueryRef = useRef(0); // Track the current query execution
 
     const handleQueryChange = (e) => setQuery(e.target.value);
     const handleGraphIriChange = (e) => setGraphIri(e.target.value);
@@ -115,41 +77,84 @@ function SparqlQueryApp() {
         setExpectedRuntime("");
     };
 
-    const executeQuery = () => {
+    const executeQuery = async () => {
         setEvaluationResult(null);
-        console.log(`Query submitted using ${qppModel}`);
-        console.log(`query: ${hashStringIgnoreSpaces(query)}`)
-        const runtime = hashedRuntimes[hashStringIgnoreSpaces(query)];
-        const actualRT = hashedActualRuntimes[hashStringIgnoreSpaces(query)] || 0; 
-    
-        setRuntimeDuration(actualRT); // Set the runtime duration
-        setLoading(true); // Always start loading
-    
-        // Set a max wait time of 10 seconds if actualRT > 10
-        let timeoutDuration = actualRT > 25 ? 25 : actualRT;
-        if (runtime === "slow"){
-            timeoutDuration = 0;
-        }
-    
-        setTimeout(() => {
-            setLoading(false); // Stop loading after timeoutDuration seconds
-    
-            if (runtime === "slow") {
-                setExpectedRuntime(runtime);
-                setAlternativeQueries(queryTextMap[hashStringIgnoreSpaces(query)] || []);
+        setLoading(true);
+        setAlternativeQueries([]);
+        setExpectedRuntime("");
+        setRuntimeDuration(0);
+        setQueryResults(null);
+        runningQueryRef.current += 1; // Increment for each new query
+        const thisQueryId = runningQueryRef.current;
+        try {
+            // 1. Predict runtime interval
+            const condRes = await fetch('http://localhost:5000/api/conditional_query', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    query,
+                    LLM,
+                    similarity_function: qppModel
+                })
+            });
+            const condData = await condRes.json();
+            const interval = condData.runtime_interval;
+            if (interval === 2) {
+                // SLOW: fetch alternatives and show SlowQueryResponse
+                setExpectedRuntime("slow");
+                setAlternativeQueries(condData.alternatives || []);
+                setLoading(false);
                 setEvaluationResult("slow");
-            } else if (runtime === "fast") {
-                setExpectedRuntime(runtime);
-                if (actualRT > 25) {
-                    setAlternativeQueries(queryTextMap[hashStringIgnoreSpaces(query)] || []);
-                    setEvaluationResult("slowButFast");
-                } else {
-                    setEvaluationResult("fast");
-                }
             } else {
-                setEvaluationResult("fast");
+                // FAST: evaluate at triplestore, show loading
+                setExpectedRuntime("fast");
+                let timedOut = false;
+                let timer;
+                let finished = false;
+                const evalPromise = (async () => {
+                    const start = Date.now();
+                    const res = await evaluateSparqlQuery(graphIri, query);
+                    const duration = (Date.now() - start) / 1000;
+                    if (runningQueryRef.current === thisQueryId) {
+                        setRuntimeDuration(duration);
+                        finished = true;
+                        // If SlowButFast is already shown, update to FastQueryResponse
+                        setLoading(false);
+                        setQueryResults(res);
+                        setEvaluationResult("fast");
+                    }
+                    return { res, duration };
+                })();
+                // Timeout logic for >20s
+                const timeoutPromise = new Promise(resolve => {
+                    timer = setTimeout(() => {
+                        timedOut = true;
+                        resolve(null);
+                    }, 20000);
+                });
+                const result = await Promise.race([evalPromise, timeoutPromise]);
+                clearTimeout(timer);
+                if (timedOut && !finished) {
+                    // Fetch alternatives while still showing loading
+                    const altRes = await fetch('http://localhost:5000/api/alternative_queries', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            query,
+                            LLM,
+                            similarity_function: qppModel
+                        })
+                    });
+                    const altData = await altRes.json();
+                    setAlternativeQueries(altData.alternatives || altData || []);
+                    setLoading(false);
+                    setEvaluationResult("slowButFast");
+                }
             }
-        }, timeoutDuration * 1000);
+        } catch (err) {
+            setLoading(false);
+            setEvaluationResult("error");
+        }
     };
     
 
@@ -161,6 +166,19 @@ function SparqlQueryApp() {
         setExpectedRuntime("");
         setLoading(false); // Reset loading state
     };
+
+    // Live update runtimeDuration while loading
+    useEffect(() => {
+        if (loading) {
+            setRuntimeDuration(0); // Reset to 0 on new loading
+            timerRef.current = setInterval(() => {
+                setRuntimeDuration(prev => prev + 1);
+            }, 1000);
+        } else {
+            clearInterval(timerRef.current);
+        }
+        return () => clearInterval(timerRef.current);
+    }, [loading]);
 
     return (
         <div className="sparql-editor">
@@ -182,9 +200,9 @@ function SparqlQueryApp() {
             <label>
                 Select LLM
                 <select value={LLM} onChange={handleLLMModelChange} >
-                    <option value="GPT4o">GPT4o</option>
-                    <option value="GPT4o-mini">GPT4o-mini</option>
-                    <option value="LLaMA 3.1">LLaMA</option>
+                    <option value="phi3:mini">phi3:mini</option>
+                    <option value="llama2">llama2</option>
+                    <option value="qwen3:8b">qwen3:8b</option>
                 </select>
             </label>
 
@@ -206,10 +224,20 @@ function SparqlQueryApp() {
             {loading && <LoadingComponent runtime={runtimeDuration} />}
 
 
-            {evaluationResult === "fast" && !loading && <FastQueryResponse expectedRuntime={intervalMapper[expectedRuntime]} actualRT={recordedRuntimes[normalizeWhitespace( query)]} rs={q_res_path[normalizeWhitespace( query)]}/>}
-            {evaluationResult === "slowButFast" && <SlowButFast expectedRuntime={intervalMapper[expectedRuntime]}
+            {evaluationResult === "fast" && !loading && (
+                <FastQueryResponse
+                    expectedRuntime={intervalMapper[expectedRuntime]}
+                    actualRT={runtimeDuration}
+                    rs={queryResults}
+                />
+            )}
+            {evaluationResult === "slowButFast" && (
+                <SlowButFast
+                    expectedRuntime={intervalMapper[expectedRuntime]}
                     alternativeQueries={alternativeQueries}
-                    onSelectQuery={handleSelectQuery}/>}
+                    onSelectQuery={handleSelectQuery}
+                />
+            )}
             {evaluationResult === "slow" && !loading && (
                 <SlowQueryResponse
                     expectedRuntime={intervalMapper[expectedRuntime]}

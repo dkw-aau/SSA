@@ -6,3 +6,16 @@
 apt-get install -y nodejs
 apt-get install -y npm
 npm install -g create-react-app
+
+
+cd ~
+curl -sL https://deb.nodesource.com/setup_16.x -o /tmp/nodesource_setup.sh
+
+
+curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.39.7/install.sh | bash
+
+source ~/.bashrc
+
+nvm install 18
+nvm use 18
+nvm alias default 18

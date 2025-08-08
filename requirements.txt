@@ -1,0 +1,7 @@
+json5==0.9.14
+matplotlib==3.8.2
+rdflib==7.0.0
+SPARQLWrapper==2.0.0
+flask
+flask_cors
+pyarrow==12.0.1 #check if this is compatible with ray

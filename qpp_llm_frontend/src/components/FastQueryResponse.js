@@ -5,7 +5,7 @@ const FastQueryResponse = ({rs, expectedRuntime, actualRT}) => {
   return (
     <div className="fast-response">
         <strong>Your query was predicted to execute within {expectedRuntime} and ran for {actualRT} secs!</strong>
-        <SparqlTable filePath={rs}/>
+        <SparqlTable data={rs}/>
     </div>
   );
 };

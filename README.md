@@ -31,6 +31,7 @@ Writing SPARQL queries is often an iterative and time-consuming process, further
 - Trained PlanRGCN model and KG statistics (see `PlanRGCN/README.md` for details on feature extraction and training a new model)
 - Either an LLM API (ChatGPT API) or an LLM server running (see start_llm_server.ssh for an opensource version)
 
+
 ### Installation
 
 Clone the repository:
@@ -43,6 +44,21 @@ cd SSA
 Build the docker image
 ```bash
 docker build -t ssa:default -F dockerfiles/Dockerfile_nodejs .
+```
+### Ollama LLMs
+```
+
+apt-get update -y && apt install pciutils lshw
+curl -fsSL https://ollama.com/install.sh | sh
+ollama serve &
+```
+To install models:
+```
+ollama pull {LLM model}
+```
+
+```
+ollama pull llama2
 ```
 
 

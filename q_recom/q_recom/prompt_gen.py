@@ -164,6 +164,10 @@ Also note, the only valid operators are OPTIONAL, BGPs, triple patterns, project
     The output must be a JSON list, where each item is an object with:
     - a `"query_text"` field containing a SPARQL query string,
     - an `"explanation"` field with a brief justification of the reformulation.
+    For instance:
+    ```json
+    [{{'query_text': 'SELECT ?s WHERE {{ ?s a <http://dbpedia.org/ontology/Person> }}', 'explanation': 'This query is ...'}}]
+    ```
 
     Format each SPARQL query using `\\n` and `\\t` for better readability.
 
@@ -186,13 +190,86 @@ Also note, the only valid operators are OPTIONAL, BGPs, triple patterns, project
     Use these examples and the original query to guide your revisions. The revised queries should aim for improved structure and performance while remaining faithful to the original intent.
     \n
     """
+    def template06_cpu_efficient(self, query, q_string, n):
+        return f"""
+    Your task is to revise a given query so that it returns results within the user's think time, minimizing idle waiting.
+    \nThe user query is:\n
+    ```{query}```\n
+    This query is slow.
 
-    def generate(self, query, n) -> str:
+    Now, your task is to provide {n} alternative query formulations that are execute faster, ideally within a few seconds. Preserve the user’s intent and focus on optimizing performance.
+
+    The output must be a JSON list, where each item is an object with:
+    - a `"query_text"` field containing a SPARQL query string,
+    - an `"explanation"` field with a brief justification of the reformulation.
+
+    Please follow these rules:
+    1. Do **not** use the following operators: `LIMIT`, `UNION`, `MINUS`, or `VALUES`.
+    2. If the original query contains a **property path**, preserve it. If the path uses unbounded length operators like `*` or `+`, consider replacing it with a bounded path using `{{min, max}}` syntax (e.g., `dbo:parent{{1, 3}}`).
+    3. Prefer matching **explicit RDF terms** (e.g., known IRIs) over unbound variables when possible.
+    4. Ensure compatibility with the **Virtuoso Openlink Triplestore**.
+    5. Optimize FILTER expressions:
+        - Replace general string functions (like `STRSTARTS`, `CONTAINS`, etc.) with direct triple patterns when applicable.
+        - If a FILTER is necessary, make it more selective using concrete IRI comparisons or type constraints.
+    6. Avoid OPTIONALs unless strictly necessary for correctness. OPTIONALs are usually more expensive than regular joins.
+    7. Only use the following SPARQL constructs: Basic Graph Patterns (BGPs), FILTERs, projections, OPTIONALs (sparingly), and property paths with bounded length if needed.
+
+    Here are examples of fast-performing queries (executing under 1 second):
+    {q_string}
+
+    Use these examples and the original query to guide your revisions.
+    \n
+    """
+    
+    
+    def template07(self, query, q_string, n):
+        return f"""
+Context: A user is formulating a SPARQL query using an iterative process, gradually refining it until the desired result is obtained. After formulating each query, the user waits for results. If a query times out or runs for too long, the user wastes time.
+The user query is:
+    ```{query}```
+This query is known to be slow and may time out or take too long to be useful.
+
+Your task is to provide {n} alternative queries that are structurally similar but execute faster, ideally within a few seconds. Preserve the user’s intent and focus on optimizing performance.
+
+Format each SPARQL query using `\\n` and `\\t` for better readability.
+
+Please follow these rules:
+
+1. Do **not** use the following operators: `LIMIT`, `UNION`, `MINUS`, or `VALUES`.
+2. If the original query contains a **property path**, preserve it. If the path uses unbounded length operators like `*` or `+`, consider replacing it with a bounded path using `{{min, max}}` syntax (e.g., `dbo:parent{{1, 3}}`).
+3. Prefer matching **explicit RDF terms** (e.g., known IRIs) over unbound variables when possible.
+4. Ensure compatibility with the **Virtuoso Openlink Triplestore**.
+5. Optimize FILTER expressions:
+    - Replace general string functions (like `STRSTARTS`, `CONTAINS`, etc.) with direct triple patterns when applicable.
+    - If a FILTER is necessary, make it more selective using concrete IRI comparisons or type constraints.
+6. Avoid OPTIONALs unless strictly necessary for correctness. OPTIONALs are usually more expensive than regular joins.
+7. Only use the following SPARQL constructs: Basic Graph Patterns (BGPs), FILTERs, projections, OPTIONALs (very sparingly), and property paths with bounded length if needed.
+
+Here are examples of fast-performing queries (executing under 1 second):
+
+    {q_string}
+
+Use these examples and the original query to guide your revised {n} alternative queries. The revised queries should aim for improved structure and performance while remaining faithful to the original intent.
+    
+The output format must be a JSON list, where each item is an object with:
+- a `"query_text"` field containing a SPARQL query string,
+- an `"explanation"` field with a brief justification of the reformulation.
+An example is [{{'query_text': 'SELECT ?s WHERE {{ ?s a <http://dbpedia.org/ontology/Person> }}', 'explanation': 'This query is ...'}}] .
+Please, do not output anything else than the JSON list with the query_text and explanation fields!
+    """
+
+    def generate(self, query, n, sim_queries=None) -> str:
         """creates prompt for LLM"""
-        q_string = ""
-        for q in self.data_prep.sim_qs:
-            q_string += f"\n```\n{q}\n```"
-        return self.template05_runtime_efficient(query, q_string, n)
+        if self.data_prep is None:
+            q_string = ""
+            for q in sim_queries:
+                q_string += f"\n```\n{q}\n```"
+            return self.template07(query, q_string, n)
+        else:
+            q_string = ""
+            for q in self.data_prep.sim_qs:
+                q_string += f"\n```\n{q}\n```"
+            return self.template07(query, q_string, n)
 
 
 

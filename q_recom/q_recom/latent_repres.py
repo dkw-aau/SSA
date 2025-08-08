@@ -46,7 +46,8 @@ from graph_construction.qp.query_plan import QueryPlan
 
 def get_model(prep_path = '/SmartSPARQLAdvisor/PlanRGCN/data/DBpediaV2/plan23_10_2024/prepper.pcl',
               model_path = '/SmartSPARQLAdvisor/PlanRGCN/data/DBpediaV2/plan23_10_2024/best_model.pt',
-              config_path = '/SmartSPARQLAdvisor/PlanRGCN/data/DBpediaV2/plan23_10_2024/model_config.json'):
+              config_path = '/SmartSPARQLAdvisor/PlanRGCN/data/DBpediaV2/plan23_10_2024/model_config.json',
+              device:str=None):
 
     config = json.load(open(config_path, 'r'))
 
@@ -60,7 +61,10 @@ def get_model(prep_path = '/SmartSPARQLAdvisor/PlanRGCN/data/DBpediaV2/plan23_10
     query_plan = QueryGraph
     QueryPlan.max_relations = 16
 
-    device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+    if device is not None:
+        device = torch.device(device)
+    else:
+        device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     print(f"Using device: {device}")
 
     if model_path != None:
