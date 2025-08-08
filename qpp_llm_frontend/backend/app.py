@@ -76,7 +76,7 @@ def alternative_queries():
     prompter = Prompt4LLM(None)
     prompt = prompter.generate(query, 10, sim_queries=top_queries)
     payload = {
-        "model": OLLAMA_MODEL,
+        "model": llm if llm else OLLAMA_MODEL,
         "prompt": prompt,
         "stream": False
     }
@@ -107,7 +107,7 @@ def alternative_queries():
     if json_obj is None:
         return jsonify([json_res, json_obj])
     
-    print(f"LLM Response: {json_obj}")
+    #print(f"LLM Response: {json_obj}")
     return jsonify(json_obj)
     
 
@@ -126,11 +126,24 @@ def alternative_queries_prompt():
 def llm_prompt():
     data = request.json
     prompt = data.get('prompt')
+    model = data.get('model', OLLAMA_MODEL)
+    system = data.get('system', "Output ONLY a JSON list of object with 'query_text' being a valid SPARQL 1.1 query and 'explanation' being a human-readable explanation of the query. No explanations.")
+    options = data.get('options', {
+        "temperature": 0.15,
+        "top_p": 0.9,
+        "repeat_penalty": 1.07,
+        "num_ctx": 8192,
+        "num_predict": 512,
+        "num_thread": 8,
+        "gpu_layers": 999
+    })
     if not prompt:
         return jsonify({'error': 'No prompt provided'}), 400
     payload = {
-        "model": OLLAMA_MODEL,
+        "model": model,
         "prompt": prompt,
+        "system": system,
+        "options": options,
         "stream": False
     }
     try:
@@ -193,6 +206,20 @@ def proxy_sparql():
         return jsonify(results)
     except Exception as e:
         return jsonify({'error': str(e)}), 500
+
+@app.route('/api/available_llms', methods=['GET'])
+def available_llms():
+    # Example: static list, or you could fetch from Ollama API if needed
+    models = [
+        "llama2",
+        "phi3:mini",
+        "qwen3:8b",
+        "gpt-oss:20b",
+        "smollm2:360m"
+    ]
+    return jsonify({"models": models})
+
+
 
 if __name__ == '__main__':
     #app.run(host='0.0.0.0', port=5000, debug=True)

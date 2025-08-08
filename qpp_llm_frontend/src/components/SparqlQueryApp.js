@@ -62,6 +62,7 @@ function SparqlQueryApp() {
     const [loading, setLoading] = useState(false); // Add loading state
     const [runtimeDuration, setRuntimeDuration] = useState(0);
     const [queryResults, setQueryResults] = useState(null);
+    const [llmOptions, setLlmOptions] = useState(["phi3:mini", "llama2", "qwen3:8b"]); // default fallback
     const timerRef = useRef(null);
     const runningQueryRef = useRef(0); // Track the current query execution
 
@@ -100,14 +101,39 @@ function SparqlQueryApp() {
             const condData = await condRes.json();
             const interval = condData.runtime_interval;
             if (interval === 2) {
-                // SLOW: fetch alternatives and show SlowQueryResponse
+                // SLOW: show prediction immediately, then fetch alternatives
                 setExpectedRuntime("slow");
-                setAlternativeQueries(condData.alternatives || []);
-                setLoading(false);
                 setEvaluationResult("slow");
+                setLoading(false);
+                // Fetch alternatives in background
+                fetch('http://localhost:5000/api/alternative_queries', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        query,
+                        LLM,
+                        similarity_function: qppModel
+                    })
+                })
+                .then(res => res.json())
+                .then(altData => setAlternativeQueries(altData.alternatives || altData || []));
             } else {
-                // FAST: evaluate at triplestore, show loading
+                // FAST: show prediction immediately, then run query and fetch alternatives in background
                 setExpectedRuntime("fast");
+                setEvaluationResult("fast");
+                setLoading(true);
+                // Fetch alternatives in background
+                fetch('http://localhost:5000/api/alternative_queries', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        query,
+                        LLM,
+                        similarity_function: qppModel
+                    })
+                })
+                .then(res => res.json())
+                .then(altData => setAlternativeQueries(altData.alternatives || altData || []));
                 let timedOut = false;
                 let timer;
                 let finished = false;
@@ -118,7 +144,6 @@ function SparqlQueryApp() {
                     if (runningQueryRef.current === thisQueryId) {
                         setRuntimeDuration(duration);
                         finished = true;
-                        // If SlowButFast is already shown, update to FastQueryResponse
                         setLoading(false);
                         setQueryResults(res);
                         setEvaluationResult("fast");
@@ -180,6 +205,18 @@ function SparqlQueryApp() {
         return () => clearInterval(timerRef.current);
     }, [loading]);
 
+    // Fetch available LLMs on mount
+    useEffect(() => {
+        fetch('http://localhost:5000/api/available_llms')
+            .then(res => res.json())
+            .then(data => {
+                if (data.models && Array.isArray(data.models)) {
+                    setLlmOptions(data.models);
+                }
+            })
+            .catch(() => {});
+    }, []);
+
     return (
         <div className="sparql-editor">
             <h1>Smart SPARQL Advisor</h1>
@@ -200,9 +237,9 @@ function SparqlQueryApp() {
             <label>
                 Select LLM
                 <select value={LLM} onChange={handleLLMModelChange} >
-                    <option value="phi3:mini">phi3:mini</option>
-                    <option value="llama2">llama2</option>
-                    <option value="qwen3:8b">qwen3:8b</option>
+                    {llmOptions.map(opt => (
+                        <option key={opt} value={opt}>{opt}</option>
+                    ))}
                 </select>
             </label>
 
@@ -223,13 +260,26 @@ function SparqlQueryApp() {
 
             {loading && <LoadingComponent runtime={runtimeDuration} />}
 
-
             {evaluationResult === "fast" && !loading && (
-                <FastQueryResponse
-                    expectedRuntime={intervalMapper[expectedRuntime]}
-                    actualRT={runtimeDuration}
-                    rs={queryResults}
-                />
+                <>
+                    <FastQueryResponse
+                        expectedRuntime={intervalMapper[expectedRuntime]}
+                        actualRT={runtimeDuration}
+                        rs={queryResults}
+                    />
+                    {alternativeQueries && alternativeQueries.length > 0 && (
+                        <div className="recommended-query">
+                            <h3>Recommended Query Formulations:</h3>
+                            <div className="alternative-queries-grid">
+                                {alternativeQueries.filter(q => q && typeof q === 'object' && 'query_text' in q && 'explanation' in q).map((query, index) => (
+                                    <button key={index} className="alternative-query-btn" onClick={() => handleSelectQuery(query.query_text)} title={query.explanation}>
+                                        <pre>{query.query_text}</pre>
+                                    </button>
+                                ))}
+                            </div>
+                        </div>
+                    )}
+                </>
             )}
             {evaluationResult === "slowButFast" && (
                 <SlowButFast
