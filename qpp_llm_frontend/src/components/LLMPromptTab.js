@@ -17,6 +17,11 @@ function LLMPromptTab() {
     gpu_layers: 999
   });
   const [elapsed, setElapsed] = useState(null);
+  const [altQueryInput, setAltQueryInput] = useState("");
+  const [altResult, setAltResult] = useState(null);
+  const [altLoading, setAltLoading] = useState(false);
+  const [altError, setAltError] = useState(null);
+  const [showTraining, setShowTraining] = useState(false);
 
   const handleOptionsChange = (e) => {
     const { name, value } = e.target;
@@ -50,6 +55,26 @@ function LLMPromptTab() {
       setError(err.message);
     } finally {
       setLoading(false);
+    }
+  };
+
+  const handleAltSubmit = async (e) => {
+    e.preventDefault();
+    setAltLoading(true);
+    setAltError(null);
+    setAltResult(null);
+    try {
+      const res = await fetch("http://localhost:5000/api/alternative_queries_prompt", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ query: altQueryInput, include_training: showTraining }),
+      });
+      const data = await res.json();
+      setAltResult(data);
+    } catch (err) {
+      setAltError(err.message);
+    } finally {
+      setAltLoading(false);
     }
   };
 
@@ -116,6 +141,48 @@ function LLMPromptTab() {
       {elapsed && (
         <div style={{ marginTop: 10, color: '#555' }}>
           <b>Response time:</b> {elapsed} seconds
+        </div>
+      )}
+      <hr style={{ margin: '40px 0' }} />
+      <h3>Get Alternative Queries & Prompt</h3>
+      <form onSubmit={handleAltSubmit} style={{ marginBottom: 10 }}>
+        <textarea
+          value={altQueryInput}
+          onChange={e => setAltQueryInput(e.target.value)}
+          rows={4}
+          style={{ width: "100%", marginBottom: 10 }}
+          placeholder="Enter a query to get alternatives and prompt..."
+        />
+        <label style={{ display: 'block', marginBottom: 10 }}>
+          <input
+            type="checkbox"
+            checked={showTraining}
+            onChange={e => setShowTraining(e.target.checked)}
+            style={{ marginRight: 5 }}
+          />
+          Show training query indices
+        </label>
+        <button type="submit" disabled={altLoading || !altQueryInput.trim()}>
+          {altLoading ? "Loading..." : "Get Alternatives & Prompt"}
+        </button>
+      </form>
+      {altError && <div style={{ color: "red", marginTop: 10 }}>{altError}</div>}
+      {altResult && (
+        <div style={{ marginTop: 10 }}>
+          <b>Alternatives:</b>
+          <ul>
+            {altResult.alternatives && altResult.alternatives.map((alt, i) => (
+              <li key={i}><pre style={{ whiteSpace: 'pre-wrap' }}>{alt}</pre></li>
+            ))}
+          </ul>
+          <b>Prompt:</b>
+          <pre style={{ background: "#f4f4f4", padding: 10 }}>{altResult.prompt}</pre>
+        </div>
+      )}
+      {altResult && altResult.training_queries && (
+        <div style={{ marginTop: 10 }}>
+          <b>Training Query Indices:</b>
+          <pre style={{ background: '#f4f4f4', padding: 10 }}>{JSON.stringify(altResult.training_queries, null, 2)}</pre>
         </div>
       )}
     </div>

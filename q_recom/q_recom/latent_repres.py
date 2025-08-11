@@ -68,7 +68,7 @@ def get_model(prep_path = '/SmartSPARQLAdvisor/PlanRGCN/data/DBpediaV2/plan23_10
     print(f"Using device: {device}")
 
     if model_path != None:
-        dct = torch.load(model_path)
+        dct = torch.load(model_path, weights_only=True)
         model = Classifier2RGCN(inputd, l1, l2, 0.0, n_classes)
         model.load_state_dict(dct['model_state'])
     else:
