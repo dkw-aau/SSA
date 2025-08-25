@@ -1,49 +1,30 @@
 import React, { useState, useEffect } from "react";
 import "./SparqlTable.css";
 
-async function loadJSON(filePath) {
-    try {
-        const response = await fetch(filePath);
-        if (!response.ok) {
-            throw new Error(`Failed to load JSON: ${response.status} ${response.statusText}`);
-        }
-        return await response.json(); // Return JSON data
-    } catch (error) {
-        console.error("Error loading JSON:", error);
-        return null;
-    }
-}
-
-const SparqlTable = ({ filePath }) => {
+const SparqlTable = ({ data: sparqlData }) => {
   const [data, setData] = useState([]);
   const [columns, setColumns] = useState([]);
-  const [mockDataState, setMockDataState] = useState(null); // Store JSON data
-  const [loading, setLoading] = useState(true); // Loading state
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    async function fetchData() {
-      setLoading(true); // Show loading state
-      const jsonData = await loadJSON(filePath); // Load JSON data
-      setMockDataState(jsonData); // Store data in state
-      setLoading(false); // Data loaded, hide loading state
-
-      if (jsonData?.head?.vars && jsonData?.results?.bindings) {
-        setColumns(jsonData.head.vars);
-        setData(jsonData.results.bindings.slice(0, 10));
-      }
-      console.log("File path" + filePath)
+    setLoading(true);
+    if (sparqlData?.head?.vars && sparqlData?.results?.bindings) {
+      setColumns(sparqlData.head.vars);
+      setData(sparqlData.results.bindings.slice(0, 10));
+    } else {
+      setColumns([]);
+      setData([]);
     }
-
-    fetchData();
-  }, [filePath]);
+    setLoading(false);
+  }, [sparqlData]);
 
   return (
     <div className="sparql-container">
-      {loading ? ( // Show loading screen while fetching data
+      {loading ? (
         <p className="loading">Loading ...</p>
       ) : (
         <>
-          <h2>SPARQL | Results Table (Result Size: {mockDataState?.results?.bindings.length})</h2>
+          <h2>SPARQL | Results Table (Result Size: {sparqlData?.results?.bindings.length || 0})</h2>
           {data.length > 0 ? (
             <table className="sparql-table">
               <thead>

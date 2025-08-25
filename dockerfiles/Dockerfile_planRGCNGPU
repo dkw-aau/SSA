@@ -59,7 +59,7 @@ COPY load_balance/ /PlanRGCN/load_balance/
 COPY qpp/ /PlanRGCN/qpp/
 #COPY install_local_modules.sh /PlanRGCN/install_local_modules.sh
 #RUN bash /PlanRGCN/install_local_modules.sh
-
+RUN echo 'export PATH="/usr/local/nvidia/bin:/usr/local/cuda/bin:/opt/conda/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"' >> /root/.bashrc
 COPY utils/ /PlanRGCN/utils/
 COPY virt_confs/ /PlanRGCN/virt_feat_conf/
 RUN pip install transformers

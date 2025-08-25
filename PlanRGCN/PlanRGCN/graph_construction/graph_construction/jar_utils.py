@@ -9,18 +9,15 @@ from matplotlib import pyplot as plt
 import itertools as it
 
 DISABLE_WARNING=True
-try:
-    PATH_JAR = os.environ["QG_JAR"] #'/qp/target/qp-1.0-SNAPSHOT.jar'
-    PATH_JARQPP = os.environ["QPP_JAR"]
-except KeyError as e:
-    print(e)
-    print('Please provide path to jar file for QP construction: "QG_JAR"')
-    sys.exit(-1)
 
+PATH_JAR="/SSA/PlanRGCN/PlanRGCN/qpe/target/qpe-1.0-SNAPSHOT.jar"
 import jpype
 import jpype.imports
 from jpype.types import *
-jpype.startJVM(classpath=[PATH_JAR,PATH_JARQPP])
+print(f"Starting JVM with jar: {PATH_JAR}")
+if not jpype.isJVMStarted():
+    jpype.startJVM(classpath=[PATH_JAR])
+
 from com.org import App
 
 if DISABLE_WARNING:
