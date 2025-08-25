@@ -2,6 +2,7 @@
 import React, { useEffect, useState } from "react";
 
 function TrainingQueriesTab() {
+  const [showFunction, setShowFunction] = useState(false);
   const [queries, setQueries] = useState([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
@@ -96,25 +97,33 @@ function TrainingQueriesTab() {
           >
             {filtering ? "Filtering..." : "Filter"}
           </button>
-        </div>
-        <div style={{ display: "flex", flexDirection: "column" }}>
-          <label htmlFor="function-code" style={{ fontWeight: 600, marginBottom: 6 }}>Python Filtering Function <span style={{ fontWeight: 400, color: '#888' }}>(optional)</span></label>
-          <textarea
-            id="function-code"
-            value={functionCode}
-            onChange={e => setFunctionCode(e.target.value)}
-            rows={8}
-            style={{ width: 500, fontFamily: "monospace", fontSize: 14, padding: 10, borderRadius: 6, border: "1px solid #bbb" }}
-            placeholder={`def filter_training_queries(input_query, training_queries):\n    # input_query: str, training_queries: list of dicts\n    return training_queries`}
-          />
           <button
-            style={{ marginTop: 6, alignSelf: 'flex-end', background: '#eee', border: 'none', borderRadius: 4, padding: '4px 10px', fontSize: 13, cursor: 'pointer', color: '#444' }}
-            onClick={() => setFunctionCode("")}
-            disabled={functionCode.trim() === ""}
+            style={{ marginTop: 10, alignSelf: 'flex-end', background: '#f5f5f5', border: '1px solid #bbb', borderRadius: 4, padding: '6px 16px', fontSize: 14, cursor: 'pointer', color: '#1976d2', fontWeight: 600 }}
+            onClick={() => setShowFunction(v => !v)}
           >
-            Clear
+            {showFunction ? 'Hide Python Filtering Function' : 'Show Python Filtering Function'}
           </button>
         </div>
+        {showFunction && (
+          <div style={{ display: "flex", flexDirection: "column" }}>
+            <label htmlFor="function-code" style={{ fontWeight: 600, marginBottom: 6 }}>Python Filtering Function <span style={{ fontWeight: 400, color: '#888' }}>(optional)</span></label>
+            <textarea
+              id="function-code"
+              value={functionCode}
+              onChange={e => setFunctionCode(e.target.value)}
+              rows={8}
+              style={{ width: 500, fontFamily: "monospace", fontSize: 14, padding: 10, borderRadius: 6, border: "1px solid #bbb" }}
+              placeholder={`def filter_training_queries(input_query, training_queries):\n    # input_query: str, training_queries: list of dicts\n    return training_queries`}
+            />
+            <button
+              style={{ marginTop: 6, alignSelf: 'flex-end', background: '#eee', border: 'none', borderRadius: 4, padding: '4px 10px', fontSize: 13, cursor: 'pointer', color: '#444' }}
+              onClick={() => setFunctionCode("")}
+              disabled={functionCode.trim() === ""}
+            >
+              Clear
+            </button>
+          </div>
+        )}
       </div>
       {loading && <div>Loading...</div>}
       {error && <div style={{ color: "red" }}>{error}</div>}

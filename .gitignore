@@ -1,7 +1,11 @@
 docker20_to_gpu5.sh
-*.jpg
+.vscode/
 *.log
-notebooks
+notebooks/
+notes/
+test_streaming.py
+
+
 # See https://help.github.com/articles/ignoring-files/ for more about ignoring files.
 
 # dependencies

@@ -3,16 +3,20 @@ import { useState, useEffect } from "react";
 import "./SlowQueryResponse.css";
 
 // The query is slow but is predicted to be fast
-const SlowButFast = ({ expectedRuntime, alternativeQueries, onSelectQuery }) => {
-    const [elapsedTime, setElapsedTime] = useState(25);
-    // Increment the elapsed time every second.
+const SlowButFast = ({ expectedRuntime, alternativeQueries, onSelectQuery, elapsedTime }) => {
+    const [displayTime, setDisplayTime] = useState(elapsedTime);
+
+    // Use passed elapsedTime if available, otherwise increment from 0
     useEffect(() => {
-        const interval = setInterval(() => {
-            setElapsedTime((prev) => prev + 1);
-        }, 1000);
-        // Cleanup on unmount
-        return () => clearInterval(interval);
-    }, []);
+        if (elapsedTime) {
+            setDisplayTime(elapsedTime);
+        } else {
+            const interval = setInterval(() => {
+                setDisplayTime((prev) => prev + 1);
+            }, 1000);
+            return () => clearInterval(interval);
+        }
+    }, [elapsedTime]);
 
     // Log the incoming alternativeQueries for debugging
     console.log('SlowButFast alternativeQueries:', alternativeQueries);
@@ -23,14 +27,12 @@ const SlowButFast = ({ expectedRuntime, alternativeQueries, onSelectQuery }) => 
 
     return (
         <div>
-            {/* Timeout Warning - Bold */}
-            <p className="timeout-warning">
-                <strong>Your query was predicted to execute within {expectedRuntime}.</strong>
-            </p>
             {/* Make the elapsed time really stand out */}
-            <p className="elapsed-time">
-                Elapsed Runtime: {elapsedTime}
-            </p>
+            <div className="elapsed-time-container">
+                <p className="elapsed-time">
+                    <strong>Elapsed Time: {displayTime.toFixed(1)} seconds</strong>
+                </p>
+            </div>
             <p className="timeout-warning">
                 <strong>You may consider revising the query.</strong>
             </p>

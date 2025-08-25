@@ -4,7 +4,7 @@ import SparqlTable from "./SparqlTable";
 const FastQueryResponse = ({rs, expectedRuntime, actualRT}) => {
   return (
     <div className="fast-response">
-        <strong>Your query was predicted to execute within {expectedRuntime} and ran for {actualRT} secs!</strong>
+        <strong>Query executed successfully in {actualRT} seconds!</strong>
         <SparqlTable data={rs}/>
     </div>
   );

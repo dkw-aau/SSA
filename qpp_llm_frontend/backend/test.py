@@ -56,7 +56,12 @@ def test_alternative_query_api(model, featurizer, query_plan, device):
         llm_response = str(e)
         json_res = ["exception", llm_response]
 
+
+
+
+
 if __name__ == "__main__":
+    exit()
     model, featurizer, query_plan, device = get_model(prep_path = '/SSA/PlanRGCN/data/DBpediaV2/plan23_10_2024/prepper.pcl',
                                                 model_path = '/SSA/PlanRGCN/data/DBpediaV2/plan23_10_2024/best_model.pt',
                                                 config_path = '/SSA/PlanRGCN/data/DBpediaV2/plan23_10_2024/model_config.json')
